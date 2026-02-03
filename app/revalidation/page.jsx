@@ -56,9 +56,24 @@ export default async function Page() {
 }
 
 async function RandomWikiArticle() {
-    const randomWiki = await fetch(randomWikiUrl, {
-        next: { revalidate: revalidateTTL, tags: [tagName] }
-    });
+    let randomWiki;
+    try {
+        randomWiki = await fetch(randomWikiUrl, {
+            next: { revalidate: revalidateTTL, tags: [tagName] }
+        });
+        
+        if (!randomWiki.ok) {
+            throw new Error(`HTTP error! status: ${randomWiki.status}`);
+        }
+    } catch (error) {
+        return (
+            <Card className="max-w-2xl">
+                <h3 className="text-2xl text-neutral-900">Error fetching Wikipedia article</h3>
+                <p className="text-red-600">Failed to fetch random Wikipedia article. Please try again later.</p>
+                <p className="text-sm text-gray-500">Error: {error.message}</p>
+            </Card>
+        );
+    }
 
     const content = await randomWiki.json();
     let extract = content.extract;
